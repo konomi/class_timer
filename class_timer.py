@@ -1,4 +1,5 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import time
 import random
 import math
@@ -54,6 +55,25 @@ def toggle_sound_enabled():
 
 # Editable short message field at the top of the page.
 st.text_input("", max_chars=80, key="top_message")
+
+# Small digital clock (HH:MM) rendered client-side so it updates continuously.
+components.html(
+        """
+        <div id="digital-clock" style="font-family: monospace; font-size: 22px; font-weight: 700; text-align: right; color: #1f2937; margin-top: 2px; margin-bottom: 8px;"></div>
+        <script>
+            const clockEl = document.getElementById('digital-clock');
+            function updateClock() {
+                const now = new Date();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                clockEl.textContent = `${hh}:${mm}`;
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+        </script>
+        """,
+        height=38,
+)
 
 # Reserve the top of the page for countdown UI.
 top_countdown_ph = st.empty()
@@ -139,7 +159,7 @@ if st.session_state.running:
             st.session_state.running = False
             st.session_state.end_ts = None
             if not st.session_state.finished_shown:
-                image_choices = ["happy.jpg", "thecat.jpg", "unsplash-cat.jpg"]
+                image_choices = ["happy.jpg", "thecat.jpg", "unsplash-cat.jpg", "tran-cat.jpg"]
                 existing_images = [name for name in image_choices if Path(name).exists()]
                 if existing_images:
                     top_image_ph.image(random.choice(existing_images), caption="countdown finished")
